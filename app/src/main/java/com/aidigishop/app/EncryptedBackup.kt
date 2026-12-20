@@ -111,7 +111,7 @@ object EncryptedBackup {
             require(temp.exists() && temp.length() > 0) { "Backup database empty hai" }
             val key = importedKey ?: error("Backup key missing")
             SQLiteDatabase.loadLibs(context)
-            val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
+            val testDb = SQLiteDatabase.openDatabase(temp.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY, null)
             try { testDb.rawQuery("SELECT name FROM sqlite_master LIMIT 1", null).use { it.moveToFirst() } }
             finally { testDb.close() }
 
@@ -135,7 +135,7 @@ object EncryptedBackup {
                 marker.writeText((destination.exists()).toString() + "\n" + (oldWrapped ?: ""), Charsets.UTF_8)
                 temp.copyTo(stage, overwrite = true)
                 // Stage file ko imported key se dobara open kar ke integrity verify karo.
-                val stagedDb = SQLiteDatabase.openDatabase(stage.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY)
+            val stagedDb = SQLiteDatabase.openDatabase(stage.absolutePath, key, null, SQLiteDatabase.OPEN_READONLY, null)
                 try {
                     stagedDb.rawQuery("PRAGMA integrity_check", null).use { c ->
                         require(c.moveToFirst() && c.getString(0).equals("ok", true)) { "Backup database integrity check fail" }
@@ -210,7 +210,7 @@ object EncryptedBackup {
                 rollback.delete()
             }
             stage.delete()
-            File(destination.path + "-wal").delete()
+            File(destination.path + "-wal").delete(
             File(destination.path + "-shm").delete()
             marker.delete()
         } catch (failure: Throwable) {
