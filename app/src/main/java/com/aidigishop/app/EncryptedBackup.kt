@@ -191,7 +191,7 @@ object EncryptedBackup {
         try {
             val lines = marker.readLines(Charsets.UTF_8)
             val oldExisted = lines.firstOrNull()?.toBooleanStrictOrNull() ?: true
-            val oldWrapped = lines.drop(1).joinToString("\n").ifBlank { null }
+            val oldWrapped = lines.drop(1).joinToString("\n").takeIf { it.isNotBlank() }
             val rollback = File(parent, "aidigishop-restore-rollback.db")
             val stage = File(parent, "aidigishop-restore-stage.db")
             val destination = context.getDatabasePath("aidigishop.db")
@@ -209,7 +209,6 @@ object EncryptedBackup {
                 // New DB key is already committed; finish the successful swap.
                 rollback.delete()
             }
-            stage.delete()
             File(destination.path + "-wal").delete(
             File(destination.path + "-shm").delete()
             marker.delete()
